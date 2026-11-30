@@ -250,6 +250,31 @@ def _(D_SAE, H_HAT, W_dec, W_enc, Z, b_dec, b_enc, df, np, pd, torch):
 
     print("b_dec:", b_dec.detach().numpy())
     pd.read_csv("sae_output.csv").head()
+    return (out,)
+
+
+@app.cell
+def _(mo, out):
+    # `out` is a dependency so this runs after the files are saved.
+    # It reads the saved files, so the downloads match what is on disk.
+    out
+    mo.hstack(
+        [
+            mo.download(
+                data=lambda: open("sae_output.csv", "rb").read(),
+                filename="sae_output.csv",
+                mimetype="text/csv",
+                label="Download sae_output.csv",
+            ),
+            mo.download(
+                data=lambda: open("sae_latents.csv", "rb").read(),
+                filename="sae_latents.csv",
+                mimetype="text/csv",
+                label="Download sae_latents.csv",
+            ),
+        ],
+        justify="start",
+    )
     return
 
 
